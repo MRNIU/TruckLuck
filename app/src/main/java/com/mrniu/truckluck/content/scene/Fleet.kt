@@ -20,7 +20,10 @@ private class VehicleModel(root: Entity, val model: Entity, beams: Entity) {
         addChild(model)
         root.addChild(this)
     }
-    private val lights = checkNotNull(beams.clone(shared)).apply { body.addChild(this) }
+    private val lights = checkNotNull(beams.clone(shared)).apply {
+        enabled = false
+        body.addChild(this)
+    }
     private val left = checkNotNull(model.findEntity("BlinkL"))
     private val right = checkNotNull(model.findEntity("BlinkR"))
     private val wheels = (0..2).flatMap { axle ->
@@ -31,11 +34,24 @@ private class VehicleModel(root: Entity, val model: Entity, beams: Entity) {
     private val radius = wheels.first().position.y
     private var yaw = 0f
     private var lastBlink = -2
+    private var visible = true
+    private var lit = false
+    private var lastX = Float.NaN
+    private var lastZ = Float.NaN
 
     fun position(x: Float, z: Float, blink: Int, angle: Float, headlights: Boolean) {
-        if (!body.selfEnabled) body.enabled = true
-        transform.position = Vector3(x, 0f, z)
-        if (headlights != lights.selfEnabled) lights.enabled = headlights
+        if (!visible) {
+            body.enabled = true
+            visible = true
+        }
+        if (lastX != x || lastZ != z) {
+            transform.position = Vector3(x, 0f, z)
+            lastX = x
+        }
+        if (headlights != lit) {
+            lights.enabled = headlights
+            lit = headlights
+        }
         if (angle != yaw) {
             transform.quaternion = Quat(upAxis, angle)
             yaw = angle
@@ -45,12 +61,18 @@ private class VehicleModel(root: Entity, val model: Entity, beams: Entity) {
             right.enabled = blink > 0
             lastBlink = blink
         }
-        val spin = Quat(axleAxis, z / radius)
-        wheels.forEach { it.quaternion = spin }
+        if (lastZ != z) {
+            val spin = Quat(axleAxis, z / radius)
+            wheels.forEach { it.quaternion = spin }
+            lastZ = z
+        }
     }
 
     fun hide() {
-        if (body.selfEnabled) body.enabled = false
+        if (visible) {
+            body.enabled = false
+            visible = false
+        }
     }
 }
 

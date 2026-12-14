@@ -25,6 +25,7 @@ internal class Feedback(context: Context, private val hands: SpatialHandControll
     private val pass = audio.load(context, R.raw.pass_by, 1)
     private val bonus = audio.load(context, R.raw.bonus, 1)
     private var stream = 0
+    private var lastRate = 0f
     private var lastLane = 0
     private var moving = false
     private var lastDodged = 0
@@ -40,8 +41,9 @@ internal class Feedback(context: Context, private val hands: SpatialHandControll
             if (stream == 0) stream = audio.play(motor, volume, volume, 1, -1, rate)
             else {
                 audio.setVolume(stream, volume, volume)
-                audio.setRate(stream, rate)
+                if (rate != lastRate) audio.setRate(stream, rate)
             }
+            lastRate = rate
             if (eta > 950 && etaMs <= 950 && wave.hit(playerLane) != null) {
                 audio.play(horn, 0.48f, 0.48f, 2, 0, 1f)
             }
