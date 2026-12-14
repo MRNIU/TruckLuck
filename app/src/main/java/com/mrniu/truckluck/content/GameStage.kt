@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.mrniu.truckluck.content.i18n.Strings
 import com.mrniu.truckluck.content.input.ControllerInput
 import com.mrniu.truckluck.content.scene.Highway
@@ -72,9 +73,17 @@ internal fun GameStage() {
 
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_PAUSE) {
-                feedback.stopEngine()
-                commands.trySend { background() }
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> {
+                    // 系统可立即停止派发帧，退房和暂停不能等到下一帧。
+                    game.background()
+                    feedback.stopEngine()
+                }
+                Lifecycle.Event.ON_RESUME -> {
+                    // 丢弃后台积压的输入，恢复时重新绘制当前页面。
+                    while (commands.tryReceive().isSuccess) continue
+                }
+                else -> Unit
             }
         }
         lifecycle.addObserver(observer)
@@ -109,38 +118,39 @@ internal fun GameStage() {
     LaunchedEffect(highway) {
         val road = highway ?: return@LaunchedEffect
         road.load()
-        road.render(round, game.page == Page.RIDER, game.duel.rival)
-        // 数据线程只投递命令。场景与计分牌在同一协程内更新，标题和结算页无需空转。
-        var previous = 0L
-        while (true) {
-            val moving = game.running
-            var action = if (moving) null else commands.receive()
-            val now = withFrameNanos { it } / 1_000_000
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            // 数据线程只投递命令。场景与计分牌在同一协程内更新，标题和结算页无需空转。
+            var previous = 0L
             while (true) {
-                val next = action ?: commands.tryReceive().getOrNull() ?: break
-                next(game)
-                if (game.exiting) {
-                    context.findActivity()?.finish()
-                    return@LaunchedEffect
+                val moving = game.running
+                var action = if (moving || previous == 0L) null else commands.receive()
+                val now = withFrameNanos { it } / 1_000_000
+                while (true) {
+                    val next = action ?: commands.tryReceive().getOrNull() ?: break
+                    next(game)
+                    if (game.exiting) {
+                        context.findActivity()?.finish()
+                        return@repeatOnLifecycle
+                    }
+                    action = null
                 }
-                action = null
-            }
-            // 恢复前台时不把挂起的整段时间算成玩家的反应时间。
-            if (moving) game.advance((now - previous).coerceIn(0L, 100L))
-            previous = now
-            feedback.update(round)
-            road.render(round, game.page == Page.RIDER, game.duel.rival)
-            val nextBoard = game.board()
-            if (board.phase != nextBoard.phase || board.page != nextBoard.page) {
-                val height = when {
-                    nextBoard.phase == Phase.RESULT -> 1.89f
-                    nextBoard.phase != Phase.READY -> 1.99f
-                    nextBoard.page in listOf(Page.HISTORY, Page.ROOM, Page.SETTINGS, Page.MODES) -> 1.79f
-                    else -> 1.99f
+                // 恢复前台时不把挂起的整段时间算成玩家的反应时间。
+                if (moving && previous != 0L) game.advance((now - previous).coerceIn(0L, 100L))
+                previous = now
+                feedback.update(round)
+                road.render(round, game.page == Page.RIDER, game.duel.rival)
+                val nextBoard = game.board()
+                if (board.phase != nextBoard.phase || board.page != nextBoard.page) {
+                    val height = when {
+                        nextBoard.phase == Phase.RESULT -> 1.89f
+                        nextBoard.phase != Phase.READY -> 1.99f
+                        nextBoard.page in listOf(Page.HISTORY, Page.ROOM, Page.SETTINGS, Page.MODES) -> 1.79f
+                        else -> 1.99f
+                    }
+                    signPose.position = Vector3(0f, height, -1.55f)
                 }
-                signPose.position = Vector3(0f, height, -1.55f)
+                board = nextBoard
             }
-            board = nextBoard
         }
     }
 }
