@@ -6,4 +6,6 @@ Watch the turn signals and check the overhead sign. Flick either stick to dodge.
 
 Take on Endless, Stages, Timed and Extreme across a mountain road, a cable-stayed bridge, a tunnel and a city at night. In Launch, pick your impact from eight waves and see how far you fly. Or challenge a friend to a last-player-standing duel on the same local network.
 
-Play in first person from a seated or standing position. Use a thumbstick or tap the arrows on the sign. Gentle flight reduces camera movement. Records stay on your device. Solo play works offline. Duels exchange match data directly over a trusted local network.
+Play seated or standing in place. Flick a thumbstick or tap the arrows on the sign. Impacts move your first-person view up and back. Turn on Gentle flight to reduce the motion.
+
+Solo play works offline. Records stay on your device. Duels require two headsets running the same game version. Match data is unencrypted, so use a trusted local network.
