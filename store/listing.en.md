@@ -1,7 +1,9 @@
 # TruckLuck
 
-Three lanes. Three seconds. One very large truck.
+Three lanes. Two trucks side by side. One gap.
 
-You’re standing in the middle lane. A red truck is coming straight at you. Step left or right to dodge it and earn a point. The trucks get faster and can approach in any lane. Miss a dodge and you’ll fly up and backward before landing on the road.
+Watch the turn signals and check the overhead sign. Flick either stick to dodge. Wait until the last 0.35 seconds to start a close-call streak and earn up to five times the points.
 
-A first-person, single-player VR arcade game. Use either thumbstick or the arrows on the road sign to change lanes while staying in place.
+Take on Endless, Stages, Timed and Extreme across a mountain road, a cable-stayed bridge, a tunnel and a city at night. In Launch, pick your impact from eight waves and see how far you fly. Or challenge a friend to a last-player-standing duel on the same local network.
+
+Play in first person from a seated or standing position. Use a thumbstick or tap the arrows on the sign. Gentle flight reduces camera movement. Records stay on your device. Solo play works offline. Duels exchange match data directly over a trusted local network.

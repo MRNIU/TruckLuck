@@ -5,31 +5,67 @@
 
 **国道上，走大运靠躲。** 一款面向 PICO Space Pro 的第一人称 VR 街机游戏。
 
-[试玩原型](#试玩原型) · [操作](#操作) · [后续计划](#后续计划) · [贡献指南](CONTRIBUTING.md) · [反馈问题](https://github.com/MRNIU/TruckLuck/issues/new/choose)
+[试玩](#试玩原型) · [操作](#操作) · [玩法](#六种模式) · [双人对战](#局域网双人对战) · [贡献指南](CONTRIBUTING.md) · [反馈问题](https://github.com/MRNIU/TruckLuck/issues/new/choose)
 
-![第一人称站在 G318 中间车道，红色重卡正对玩家，路牌上显示游戏名和开局按钮](.github/screenshots/title.png)
+![山间国道上的重卡与开局路牌](.github/screenshots/title.png)
 
-第一辆重卡正冲你驶来。你有三秒钟决定，往左还是往右？
+默认开局时，第一辆重卡从中道驶来。你有三秒钟决定往哪边躲。下一波可能是并排的两辆车，也可能有车打灯变道。看一眼更远的车流，再决定下一步。
 
-躲过一辆得一分。之后每辆车随机选道，车速逐步提高。慢了一步，你会被撞得向后腾空，落地结算。
-
-| 换到左道，拿下第一分 | 没躲开，起飞了！ |
+| 左右两道都有车，赶快回中道 | 慢了一步，起飞了！ |
 | :---: | :---: |
-| ![玩家在左道，路牌显示躲过一辆，下一辆从右道驶来](.github/screenshots/dodge.png) | ![撞击后视点升高，能看到红色重卡的车顶](.github/screenshots/flight.png) |
+| ![桥上两辆重卡并排驶来，路牌标出中道空档](.github/screenshots/dodge.png) | ![被撞后第一人称视点向上和向后移动](.github/screenshots/flight.png) |
 
-*以上画面均截自 PICO 模拟器。当前为单人原型，真机手柄响应和 VR 舒适度尚待验证。*
+*截图来自 PICO 模拟器。实机手柄、振动、声音、双眼可读性、VR 舒适度和无线联机体验待验证。*
 
 ## 操作
 
-头显控制观察方向，摇杆或路牌控制换道。坐着或站在原地即可操作。撞飞时视点向上和向后移动，画面不强制翻滚。
+坐着或站在原地即可。用头显观察，用手柄或路牌换道。撞飞只改变视点位置，视线始终跟随头显。设置里可以选择轻松、标准或困难，开关音效、振动和减弱腾空。减弱腾空会缩小视点位移并关闭撞击火花，飞行成绩保持相同。
 
 | 操作 | 效果 |
 | --- | --- |
-| A / X 或点选路牌按钮 | 开局、结算后重玩 |
-| 任一摇杆横推或点选路牌上的左右箭头 | 向左或向右换一条道，摇杆回中再推可继续换道 |
-| B / Y 或路牌上的返回、退出 | 回标题，在标题退出 |
+| 点选路牌菜单 | 预览路段、车型和角色，选择模式、难度，查看成绩。选好后点返回 |
+| A / X 或开局按钮 | 开局。单人躲避期间按 A / X 暂停，再按继续 |
+| 任一摇杆横推或点选左右箭头 | 每次换一条道，两手摇杆回中再推可继续换道 |
+| 暂停页 | 继续、重新开始或返回标题 |
+| 结算后按 A / X 或点击按钮 | 再来一局。闯关成功可以进入下一关，双人对战可以重新建房或加入 |
+| B / Y 或路牌返回 | 从子菜单、游戏或结算回标题，在标题退出。飞行期间也可返回 |
 
-路牌上的红色标记表示来车车道。车头抵达判定线时，和来车处在同一车道就会被撞。分数只保留在本局内。
+“来车”和“随后”各有三个格子，从左至右对应三条车道。**红格表示这波车抵达时占用的车道，黄线是你的位置。** 遇到变道车，注意转向灯和路牌箭头。车头抵达判定线时才检查所在车道。
+
+## 六种模式
+
+| 模式 | 目标 |
+| --- | --- |
+| 无尽 | 躲开越来越密集的车流，撞飞落地结算 |
+| 闯关 | 三关分别有 6、8、10 波固定车流，可直接选关 |
+| 限时 | 60 秒内抢分。撞车扣 2 分，最低 0 分，落地后继续，倒计时不停 |
+| 极限 | 从高速开始，隐藏路牌上的车道和转向提示 |
+| 大运 | 在 8 波车中挑一辆把自己撞飞。飞行距离每 0.1 米计 1 分，四舍五入。全部躲过得 0 分 |
+| 双人 | 两人面对相同的车流。先被撞者落败，同时被撞为平局 |
+
+无尽、闯关、限时、极限每躲过一辆得 1 分。进入最后 0.35 秒时还在来车道，在车头抵达前闪到空道就算擦肩。连续擦肩让本波得分从 2 倍递增到 5 倍，提前避让会结束连击。双人按各自躲过的车辆数计分，胜者也计入最后一波，胜负由生存决定。
+
+## 挑选路段、车型和角色
+
+- **路段**有山间国道、斜拉桥高速、隧道和城市夜路。道路标识用作场景装饰。
+- **车型**可选混合或固定车辆。轿车最快，面包车次之，重卡撞飞距离较远，超宽运输车较慢但占相邻两道。固定超宽车开局要向右躲。
+- **角色**有快递员、赛车手、航天员。选角时预览全身，对战时对方能看到你的角色，自己保持第一人称。
+
+| 隧道里预览超宽运输车 | 夜路上与赛车手对战 |
+| :---: | :---: |
+| ![带警示条的黄色运输车，背后装有两段钢管](.github/screenshots/wide.png) | ![两人同在中道，右前方显示对手的赛车手模型](.github/screenshots/duel.png) |
+
+## 局域网双人对战
+
+两台设备使用同一版本，连接同一个允许互访的可信局域网。各自选择角色，进入「模式 → 双人 → 返回 → 双人房间」。
+
+1. 房主选「创建房间」，把显示的 IPv4 地址和四位房间码告诉同伴。如果只显示回环地址，先检查局域网连接。
+2. 同伴选「加入房间」，用数字键盘输入房主地址，点「房间码」，输入四位数字后点「加入房间」。
+3. 连上后自动开局。路段、车型和难度由房主决定。对战不能暂停，任意一方退出或断线会结束本局。连接失败后重新建房。
+
+默认单机离线。只有建房或加入时使用网络，双方直接交换房间码、角色、对局规则、随机种子、车道输入和判定时间。连接不加密，仅用于可信局域网。没有公网匹配或成绩上传。
+
+「成绩」按模式保留最高分，另存总局数、躲过车辆、最长擦肩连击、最远飞行和对战胜场。仅完成结算的对局计入统计。成绩存放在应用私有目录，已关闭系统备份，清除应用数据会删除成绩。
 
 ## 试玩原型
 
@@ -47,24 +83,25 @@
 
 ## 后续计划
 
-以下功能尚未实现。
-
-- [ ] **场景选择**。开局前预览并选择国道路段。
-- [ ] **车型选择**。选择迎面驶来的车辆，预览外观并说明车型对玩法的影响。
-- [ ] **人物模型选择**。提供角色预览，让玩家选择自己的形象，游玩时保持第一人称。
-- [ ] **多人游戏**。支持多人加入同一局，同步来车、玩家位置、碰撞与结算，并展示其他玩家选择的模型。
+- [ ] 在 PICO Space Pro 真机验证输入响应、视点舒适度、声音与振动。
+- [ ] 使用两台头显在同一 Wi-Fi 下验证双人对战、超时和断线。
+- [ ] 按真机性能及试玩反馈调整车流节奏和模型细节。
 
 ## 开发入口
 
 | 文件 | 修改内容 |
 | --- | --- |
-| [Round.kt](app/src/main/java/com/mrniu/truckluck/core/Round.kt) | 车速、车道、计分、碰撞和结算 |
+| [Round.kt](app/src/main/java/com/mrniu/truckluck/core/Round.kt) | 回合时钟、计分、碰撞和结算 |
+| [Traffic.kt](app/src/main/java/com/mrniu/truckluck/core/Traffic.kt) | 车流组合、车型、车速、变道与关卡 |
 | [ControllerInput.kt](app/src/main/java/com/mrniu/truckluck/content/input/ControllerInput.kt) | 摇杆回中和按键边沿 |
-| [GameStage.kt](app/src/main/java/com/mrniu/truckluck/content/GameStage.kt) | 输入分发、帧时钟、路牌 |
-| [Highway.kt](app/src/main/java/com/mrniu/truckluck/content/scene/Highway.kt) | 国道、重卡及场景变换 |
+| [GameStage.kt](app/src/main/java/com/mrniu/truckluck/content/GameStage.kt) | 输入分发、帧时钟与生命周期 |
+| [RoadSign.kt](app/src/main/java/com/mrniu/truckluck/content/RoadSign.kt) | 菜单、预警、房间和结算 |
+| [GameSession.kt](app/src/main/java/com/mrniu/truckluck/content/GameSession.kt) | 菜单操作、对局和本地成绩 |
+| [lan/](app/src/main/java/com/mrniu/truckluck/content/lan/) | 双人房间、帧同步和断线 |
+| [Highway.kt](app/src/main/java/com/mrniu/truckluck/content/scene/Highway.kt) | 路段、角色、车辆及场景变换 |
 | [FirstPersonView.kt](app/src/main/java/com/mrniu/truckluck/content/scene/FirstPersonView.kt) | 玩家车道、飞行轨迹与车头位置 |
 | [Strings.kt](app/src/main/java/com/mrniu/truckluck/content/i18n/Strings.kt) | 中英文文案 |
 
-TruckLuck 使用 Kotlin 和 Spatial Compose 构建，场景由程序化几何生成，无需外置模型。工程约定见 [AGENTS.md](AGENTS.md)，版本记录见 [CHANGELOG.md](CHANGELOG.md)，分发前检查见 [store/RELEASE.md](store/RELEASE.md)。
+TruckLuck 使用 Kotlin 和 Spatial Compose 构建，原创 [GLB 模型](app/src/main/assets/models/) 和 [音效](app/src/main/res/raw/) 随包提供。工程约定见 [AGENTS.md](AGENTS.md)，版本记录见 [CHANGELOG.md](CHANGELOG.md)，分发前检查见 [store/RELEASE.md](store/RELEASE.md)。
 
 [MIT License](LICENSE)
