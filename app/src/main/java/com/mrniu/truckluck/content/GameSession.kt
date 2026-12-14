@@ -72,15 +72,23 @@ internal class GameSession(
     var exiting = false
         private set
     private var records = initial
+    private var lastBoard: Board? = null
 
     fun board() = with(round) {
+        val seconds = (timeLeft + 999) / 1000
+        val signal = wave.cars.firstOrNull { it.signaling(etaMs) }?.direction ?: 0
+        // 同一波避让或腾空中，只有车道、倒计时和转向提示随帧变化。
+        val old = lastBoard
+        if (live && old?.phase == phase && old.page == page && old.wave === wave &&
+            old.lane == playerLane && old.rivalLane == rivalLane && old.seconds == seconds && old.signal == signal
+        ) return@with old
         // 对战末帧还在传输时保留飞行页，等连接正常结束、成绩已记入后再开放重玩。
         val visiblePhase = if (phase == Phase.RESULT && duel.active) Phase.AIRBORNE else phase
         Board(
             visiblePhase, page, options, records, wave, next, playerLane, score, combo,
-            (timeLeft + 999) / 1000, wave.cars.firstOrNull { it.signaling(etaMs) }?.direction ?: 0,
+            seconds, signal,
             outcome, launch?.distance ?: 0f, launch?.height ?: 0f, duel.room, rivalLane,
-        )
+        ).also { lastBoard = it }
     }
 
     fun choose(options: Options) {

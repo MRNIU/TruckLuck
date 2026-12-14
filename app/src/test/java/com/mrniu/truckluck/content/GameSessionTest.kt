@@ -11,9 +11,59 @@ import com.mrniu.truckluck.core.Vehicle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class GameSessionTest {
+    @Test
+    fun timedFlightKeepsCountingAndReturnsToAFreshBoardWithoutSaving() {
+        val saved = mutableListOf<Records>()
+        val game = GameSession { saved.add(it) }
+        game.choose(Options(mode = Mode.TIMED))
+        game.command(Command.START)
+        game.advance(3000)
+        val flight = game.board()
+        assertEquals(Phase.AIRBORNE, flight.phase)
+        assertEquals(57L, flight.seconds)
+        game.command(Command.LEFT)
+        game.command(Command.START)
+        game.command(Command.PAUSE)
+        game.advance(999)
+        assertSame(flight, game.board())
+        game.advance(1)
+        assertEquals(56L, game.board().seconds)
+        game.advance(100)
+        assertEquals(Phase.DODGING, game.board().phase)
+        assertEquals(0, game.board().lane)
+        assertEquals(0f, game.board().distance)
+        assertTrue(saved.isEmpty())
+    }
+
+    @Test
+    fun reuseBoardUntilLaneTimeWaveOrSignalChanges() {
+        val game = GameSession()
+        game.choose(Options(mode = Mode.TIMED, vehicle = Vehicle.TRUCK))
+        game.command(Command.START)
+        val start = game.board()
+        game.advance(999)
+        assertSame(start, game.board())
+        game.advance(1)
+        assertEquals(59, game.board().seconds)
+        game.command(Command.LEFT)
+        assertEquals(-1, game.board().lane)
+        game.advance(2000)
+        assertEquals(1, game.board().score)
+        val pair = game.round.wave
+        val safe = (-1..1).single { pair.hit(it) == null }
+        repeat(safe + 1) { game.command(Command.RIGHT) }
+        game.advance(pair.gapMs)
+        val turn = game.board()
+        assertEquals(2, turn.wave.index)
+        assertTrue(turn.signal != 0)
+        game.advance(game.round.etaMs - 949)
+        assertEquals(0, game.board().signal)
+    }
+
     @Test
     fun saveOnceOnSettlementAndNeverOnAnAbandonedRun() {
         val saved = mutableListOf<Records>()

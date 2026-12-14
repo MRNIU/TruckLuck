@@ -41,7 +41,7 @@ import kotlin.math.roundToInt
 private val green = Color(0xFF005548)
 private val deep = Color(0xFF003832)
 private val gold = Color(0xFFFFCE51)
-private val red = Color(0xFFD33D28)
+private val red = Color(0xFFDD392B)
 private val ice = Color(0xFFCAEFE6)
 
 @Composable
@@ -55,26 +55,30 @@ internal fun RoadSign(b: Board, w: Strings, send: Send) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            when (b.phase) {
+            // 限时模式在腾空时保留原布局，避免每次落地重新创建整套路牌控件。
+            val respawning = b.phase == Phase.AIRBORNE && b.options.mode == Mode.TIMED
+            when (if (respawning) Phase.DODGING else b.phase) {
                 Phase.READY -> Menu(b, w, send)
                 Phase.DODGING -> {
                     Line {
-                        Key("←", true) { act(Command.LEFT) }
+                        Key("←", true, enabled = !respawning) { act(Command.LEFT) }
                         if (b.options.mode != Mode.EXTREME) {
-                            Lanes(w.now, b.wave, b.lane)
-                            Lanes(w.next, b.next, null)
+                            Lanes(w.now, if (respawning) null else b.wave, b.lane)
+                            Lanes(w.next, if (respawning) null else b.next, null)
                         }
-                        Key("→", true) { act(Command.RIGHT) }
-                        if (b.options.mode != Mode.DUEL) Key(w.pause) { act(Command.PAUSE) }
+                        Key("→", true, enabled = !respawning) { act(Command.RIGHT) }
+                        if (b.options.mode != Mode.DUEL) {
+                            Key(w.pause, enabled = !respawning) { act(Command.PAUSE) }
+                        }
                         Key(w.back) { act(Command.BACK) }
                     }
                     Line {
-                        Label("${w.score}  ${b.score}", 38)
+                        Label(if (respawning) w.flight else "${w.score}  ${b.score}", 42)
                         if (b.signal != 0 && b.options.mode != Mode.EXTREME) {
                             Label(w.turn + if (b.signal < 0) " ←" else " →", 36, gold)
                         }
                         if (b.options.mode == Mode.DUEL) Label("${w.opponent}  ${w.lane(b.rivalLane)}", 36, gold)
-                        if (b.options.mode == Mode.TIMED) Label("${b.seconds}s", 38, gold)
+                        if (b.options.mode == Mode.TIMED) Label("${b.seconds}s", 42, gold)
                         b.options.goal()?.let { Label("${b.wave.index + 1}/$it", 38, gold) }
                         if (b.combo > 0) {
                             val multiplier = (b.combo + 1).coerceAtMost(MAX_MULTIPLIER)
@@ -211,17 +215,21 @@ private fun metres(m: Float) = "${(m * 10).roundToInt() / 10f} m"
 @Composable
 private fun Lanes(title: String, wave: Wave?, player: Int?) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Label(if (wave == null) "—" else title, 30, ice)
+        Label(if (wave == null) "—" else title, 34, Color.White)
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             for (lane in -1..1) {
                 Column {
+                    val blocked = wave != null && lane in wave.blocked
                     val color = when {
                         wave == null -> deep
-                        lane in wave.blocked -> red
+                        blocked -> red
                         else -> Color.White
                     }
-                    Box(Modifier.size(48.dp, 34.dp).background(color))
-                    Box(Modifier.size(48.dp, 9.dp).background(if (lane == player) gold else deep))
+                    Box(Modifier.size(58.dp, 42.dp).background(color), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(30.dp, 8.dp).background(if (blocked) Color.White else color))
+                    }
+                    val marker = if (wave != null && lane == player) gold else deep
+                    Box(Modifier.size(58.dp, 12.dp).background(marker))
                 }
             }
         }
@@ -241,11 +249,17 @@ private fun Label(value: String, size: Int = 44, color: Color = Color.White) {
 }
 
 @Composable
-private fun Key(value: String, selected: Boolean = false, click: () -> Unit) {
+private fun Key(value: String, selected: Boolean = false, enabled: Boolean = true, click: () -> Unit) {
     Text(
-        value, color = if (selected) deep else Color.White, fontSize = 38.sp, fontWeight = FontWeight.Bold,
-        modifier = Modifier.background(if (selected) gold else deep, RoundedCornerShape(12.dp))
-            .spatialHoverEffect().clickable(onClick = click).padding(horizontal = 20.dp, vertical = 14.dp),
+        value, color = when {
+            !enabled -> Color(0xFF84ABA2)
+            selected -> deep
+            else -> Color.White
+        },
+        fontSize = 38.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.background(if (selected && enabled) gold else deep, RoundedCornerShape(12.dp))
+            .spatialHoverEffect().clickable(enabled = enabled, onClick = click)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
     )
 }
 

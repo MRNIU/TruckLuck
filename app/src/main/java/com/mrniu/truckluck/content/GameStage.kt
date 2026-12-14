@@ -58,7 +58,7 @@ internal fun GameStage() {
 
     val panel = attachmentPanelComponent(size = panelSize(1360.dp, 620.dp)) {
         val language = LocalConfiguration.current.locales[0]?.language.orEmpty()
-        RoadSign(board, Strings(language == "zh")) { commands.trySend(it) }
+        RoadSign(board, remember(language) { Strings(language == "zh") }) { commands.trySend(it) }
     }
     SpatialView(modifier = Modifier.fillMaxSize()) { content, _ ->
         val road = Highway()
