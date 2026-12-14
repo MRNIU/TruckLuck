@@ -19,7 +19,7 @@
 
 ## 操作
 
-坐着或站在原地即可。用头显观察，用手柄或路牌换道。撞飞只改变视点位置，视线始终跟随头显。设置里可以选择轻松、标准或困难，开关音效、振动和减弱腾空。减弱腾空会缩小视点位移并关闭撞击火花，飞行成绩保持相同。
+坐着或站在原地即可。用头显观察，用手柄或路牌换道。撞飞只改变视点位置，视线始终跟随头显。设置里可以选择轻松、标准或困难，切换画风，开关音效、振动和减弱腾空。减弱腾空会缩小视点位移并关闭火花和碎片，飞行成绩保持相同。
 
 | 操作 | 效果 |
 | --- | --- |
@@ -47,9 +47,17 @@
 
 ## 挑选路段、车型和角色
 
-- **路段**有山间国道、斜拉桥高速、隧道和城市夜路。道路标识用作场景装饰。
-- **车型**可选混合或固定车辆。轿车最快，面包车次之，重卡撞飞距离较远，超宽运输车较慢但占相邻两道。固定超宽车开局要向右躲。
-- **角色**有快递员、赛车手、航天员。选角时预览全身，对战时对方能看到你的角色，自己保持第一人称。
+在「路段」「车型」「角色」或「设置」顶部点 **二次元** 或 **写实**，可以直接对照同一场景。默认二次元，采用明亮分色。写实版保留低多边形轮廓，使用光照材质、实景天空和路面贴图。
+
+- **路段**有国道、高速、隧道、夜路、雪山、沙漠、上海、月球、太平洋和极光湾。试试在上海看落日，或在月球上看地球升在路旁。
+- **车型**可选混合或固定车辆。轿车最快，面包车次之，重卡撞飞距离较远，超宽运输车较慢但占相邻两道。解放、东风按重卡规则行驶，特斯拉、小米按轿车规则行驶。四款为原创无厂标造型。固定超宽车开局要向右躲。
+- **角色**有快递员、赛车手、航天员、飞行员、向导，以及 DeepSeek 潜水员、GPT 机器人、Claude 星狐、桃桃螈和咕咕嘎嘎企鹅。选角时预览全身，对战时对方能看到你的角色，自己保持第一人称。
+
+撞击时，PICO 3D 物理引擎模拟碎片旋转、着地和回弹。月球上碎片下落得更慢，同一辆车撞飞玩家的轨迹和得分与地球相同。
+
+![开发版六条新路段，依次为上海、雪山、沙漠、月球、太平洋、极光湾](.github/screenshots/expedition.png)
+
+*上图为 PICO 6.3.0 模拟器开发版截图。写实月球使用 [Solar System Scope](https://www.solarsystemscope.com/textures/) 的地球、云层和银河贴图，已合成、调色和重新投影，适用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。[完整素材署名](app/src/main/assets/ART-CREDITS.txt)*
 
 | 隧道里预览超宽运输车 | 夜路上与赛车手对战 |
 | :---: | :---: |
@@ -61,11 +69,11 @@
 
 1. 房主选「创建房间」，把显示的 IPv4 地址和四位房间码告诉同伴。如果只显示回环地址，先检查局域网连接。
 2. 同伴选「加入房间」，用数字键盘输入房主地址，点「房间码」，输入四位数字后点「加入房间」。
-3. 连上后自动开局。路段、车型和难度由房主决定。对战不能暂停，任意一方退出或断线会结束本局。连接失败后重新建房。
+3. 连上后自动开局。路段、车型和难度由房主决定。画风和减弱腾空按各自的设置显示。对战不能暂停，任意一方退出或断线会结束本局。连接失败后重新建房。
 
 默认单机离线。只有建房或加入时使用网络，双方直接交换房间码、角色、对局规则、随机种子、车道输入、判定时间和结算确认。连接不加密，仅用于可信局域网。没有公网匹配或成绩上传。详见[隐私说明](store/privacy.zh.md)和 [Privacy notice](store/privacy.en.md)。
 
-0.2.0 更新了双人通信协议，双方都需要升级。房主可连续发送多帧，客机按顺序重放。网络持续拥堵时游戏会放慢，已连接的对手长时间无响应时对局中止。建房后等待玩家加入不受此超时限制。
+新路段、车型和角色使用双人协议第 3 版，双方须安装同一开发版，无法和 0.2.0 候选包联机。房主可连续发送多帧，客机按顺序重放。网络持续拥堵时游戏会放慢，已连接的对手长时间无响应时对局中止。建房后等待玩家加入不受此超时限制。
 
 「成绩」按模式保留最高分，另存总局数、躲过车辆、最长擦肩连击、最远飞行和对战胜场。仅完成结算的对局计入统计。成绩存放在应用私有目录，已关闭系统备份，清除应用数据会删除成绩。
 
@@ -78,7 +86,7 @@
 **从源码构建**　准备 JDK 21、Android SDK 35 和 Build Tools 36.0.0，在仓库根目录执行以下命令。
 
 ```bash
-./gradlew :app:assembleDebug
+./gradlew :app:assembleDebug -Ptruckluck.versionName=0.3.0-dev
 ```
 
 安装包位于 `app/build/outputs/apk/debug/app-debug.apk`。安装、启动和截图步骤见[模拟器与设备指南](CONTRIBUTING.md#pico-模拟器与设备)。
@@ -102,9 +110,10 @@
 | [GameSession.kt](app/src/main/java/com/mrniu/truckluck/content/GameSession.kt) | 菜单操作、对局和本地成绩 |
 | [lan/](app/src/main/java/com/mrniu/truckluck/content/lan/) | 双人房间、帧同步和断线 |
 | [Highway.kt](app/src/main/java/com/mrniu/truckluck/content/scene/Highway.kt) | 路段、角色、车辆及场景变换 |
+| [ImpactDebris.kt](app/src/main/java/com/mrniu/truckluck/content/scene/ImpactDebris.kt) | 撞击碎片、重力与路面碰撞 |
 | [FirstPersonView.kt](app/src/main/java/com/mrniu/truckluck/content/scene/FirstPersonView.kt) | 玩家车道、飞行轨迹与车头位置 |
 | [Strings.kt](app/src/main/java/com/mrniu/truckluck/content/i18n/Strings.kt) | 中英文文案 |
 
-TruckLuck 使用 Kotlin 和 Spatial Compose 构建，原创 [GLB 模型](app/src/main/assets/models/) 和 [音效](app/src/main/res/raw/) 随包提供。工程约定见 [AGENTS.md](AGENTS.md)，版本记录见 [CHANGELOG.md](CHANGELOG.md)，分发前检查见 [store/RELEASE.md](store/RELEASE.md)。
+TruckLuck 使用 Kotlin 和 Spatial Compose 构建，[GLB 模型](app/src/main/assets/models/) 和 [音效](app/src/main/res/raw/) 随包提供。外部贴图和基础网格分别遵循[素材署名与许可](app/src/main/assets/ART-CREDITS.txt)。工程约定见 [AGENTS.md](AGENTS.md)，版本记录见 [CHANGELOG.md](CHANGELOG.md)，分发前检查见 [store/RELEASE.md](store/RELEASE.md)。
 
 [MIT License](LICENSE)

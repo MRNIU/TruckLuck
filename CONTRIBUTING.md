@@ -12,10 +12,12 @@
 export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug -Ptruckluck.versionName=0.3.0-dev
 ```
 
-SDK 路径也可写入本机 `local.properties` 的 `sdk.dir`。不同环境不要共用其中的绝对路径。依赖已缓存时可加 `--offline`。有需要时，在配置好 JDK 和 SDK 的 devbox 中使用 `docker exec -w /workspace/MRNIU/TruckLuck devbox ./gradlew :app:assembleDebug`。
+`0.3.0-dev` 仅用于区分这次开发构建和 `v0.2.0` 候选包，命令行覆盖不会修改工程版本号。Debug 与正式签名包不能相互覆盖。
+
+SDK 路径也可写入本机 `local.properties` 的 `sdk.dir`。不同环境不要共用其中的绝对路径。依赖已缓存时可加 `--offline`。有需要时，在配置好 JDK 和 SDK 的 devbox 中使用 `docker exec -w /workspace/MRNIU/TruckLuck devbox ./gradlew :app:assembleDebug -Ptruckluck.versionName=0.3.0-dev`。
 
 ## PICO 模拟器与设备
 
@@ -65,6 +67,8 @@ adb -s "$SERIAL" shell am start -W -n com.mrniu.truckluck/.platform.LaunchActivi
 | 标准难度、混合车型、大运 | 不换道时首车撞飞 6 米，得 60 分。开启减弱腾空只缩小视点移动，不改变分数 |
 | 极限，暂停再继续 | 不显示车道提示，暂停时不走时、不响应换道。重开回中道起点 |
 | 切换路段、车型和角色 | 所选项与场景一致，人物预览全身，开始单机后回到第一人称 |
+| 在雪山、上海和太平洋的预览页切换画风，再选车和角色 | 道路、车辆和角色使用同一画风，切回后无残留实体，转向灯方向与车道提示一致 |
+| 标准难度、大运、固定东风重卡，国道与月球各保持中道 | 碎片在国道落地回弹，在月球下落更慢。两次均飞行 6 米、得 60 分。打开减弱腾空后无碎片或火花，得分保持相同 |
 | 结算后关闭进程再打开，另一次中途返回 | 已完成对局的最高分和统计保留，中途退出未计入总局数 |
 
 模拟器注入 `KEYCODE_BACK` 时，Stage 可能会拦截事件。请分别验证路牌、实体手柄和系统回调。检查进入 Full Stage 时，可在日志中查找 `TruckLuckStage`、`stageStyle=3` 和 `immersion=100`。Spatial 画面使用专用截图工具，普通 `adb screencap` 可能拿不到独立合成层。示例命令如下。
@@ -79,12 +83,13 @@ pico-cli capture screenshot --device "$SERIAL" --spatial --size 1600x900 --out c
 
 两台头显按 [README 双人步骤](README.md#局域网双人对战) 连接同一可信局域网。房主监听 TCP 41786，客机输入房主私网 IPv4 和四位房间码。双方须运行同一版本，使用不同角色便于辨认。房主可选夜路，客机选国道，入局后应同时看到夜路和对方的角色。
 
-0.2.0 使用协议 2，旧协议在开局前断开。房主按帧发送判定前的双方车道、经过毫秒和末帧标志。客机按 TCP 顺序回复一次输入或零。房主最多允许 10 帧等待回复，队列满后暂停推进，恢复时不追算阻塞期间的时间。已连接时连续 5 秒读不到下一次响应会断局。等待首位玩家加入没有倒计时。
+开发版使用协议 3，连接 0.2.0（协议 2）时在开局前断开。房主按帧发送判定前的双方车道、经过毫秒和末帧标志。客机按 TCP 顺序回复一次输入或零。房主最多允许 10 帧等待回复，队列满后暂停推进，恢复时不追算阻塞期间的时间。已连接时连续 5 秒读不到下一次响应会断局。等待首位玩家加入没有倒计时。
 
 客机主线程确认末帧与本地结算一致后回复，房主收到回复后发回结算确认。各端只在本地回合和本端通信都正常结束后保存一次。连接在最后一次确认传送期间中断时，两台设备不能保证同时落盘。
 
 - 混合车型下客机向左，房主不动。首车命中房主，客机胜利得 1 分，房主落败得 0 分。交换操作再试一次。
 - 双方都不动，首车后同时平局。双方都躲过时检查后续车道和分数同步。
+- 房主选写实、月球、东风和 Claude，客机选二次元、国道和咕咕嘎嘎。双方应看到月球与东风重卡，各自保留画风，能看到对方选的角色。
 - 测试错误房间码、建房后返回、主动离开和中断连接。断局不写入成绩，双方可重新建房或加入。
 - 确认退出后没有遗留监听连接，单机在无网络时可玩。
 
