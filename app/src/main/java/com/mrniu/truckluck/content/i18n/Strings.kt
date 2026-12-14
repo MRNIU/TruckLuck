@@ -49,8 +49,8 @@ internal class Strings(private val zh: Boolean) {
     val waiting = local("等待对手加入，连接后自动开始", "Waiting for a player. Starts on connection.")
     val connecting = local("连接中…", "Connecting…")
     val invalid = local("输入有误", "Invalid")
-    val failed = local("连接中断，请检查网络和房间码", "Disconnected. Check the network and PIN.")
-    val lanOnly = local("仅限可信局域网，加入后双方共享本局操作", "Trusted LAN only. Match inputs are shared.")
+    val failed = local("连接中断，请检查网络、版本和房间码", "Disconnected. Check network, version and PIN.")
+    val lanOnly = local("仅限可信局域网，本局操作明文传输", "Trusted LAN only. Match inputs are unencrypted.")
     val loopback = local("没有局域网地址，仅可本机连接", "No LAN address. Local connections only.")
     fun lane(n: Int) = if (zh) listOf("左", "中", "右")[n + 1] else listOf("Left", "Center", "Right")[n + 1]
     val selectMode = local("选择玩法", "Choose a mode")

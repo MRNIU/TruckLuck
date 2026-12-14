@@ -18,12 +18,15 @@ import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.random.Random
 
-private const val VERSION = 0x544C0001
+internal const val VERSION = 0x544C0002
 private const val TIMEOUT_MS = 5000
+// 90 Hz 下约 110 ms。满窗时让房主暂停推进，不跳过判定帧。
+private const val MAX_IN_FLIGHT = 10
 internal const val ROOM_PORT = 41786
 
 /** 只接受点分十进制的局域网地址。回环用于两个模拟器之间的端口转发。 */
@@ -45,7 +48,8 @@ internal sealed interface Notice {
 
 /**
  * 每个房间一条 TCP 连接。房主发送本帧判定前两人的车道和经过时间，客机回复一次换道或 0。
- * 所有阻塞操作都在工作线程，队列有界。等待回复时最多预排两帧，避免在慢网络上分别跑两只时钟。
+ * TCP 保序，房主独立收发，以有界队列将每次回复对应到最早未确认的帧。
+ * 末帧须等客机主线程核对判定，房主再发出结算确认。
  */
 internal class LanLink(
     private val options: Options,
@@ -58,6 +62,7 @@ internal class LanLink(
     private val notices = ArrayBlockingQueue<Notice>(32)
     private val frames = ArrayBlockingQueue<Notice.Frame>(2)
     private val steps = ArrayBlockingQueue<Int>(8)
+    private val settled = CountDownLatch(1)
     @Volatile private var listener: ServerSocket? = null
     @Volatile private var peer: Socket? = null
     @Volatile private var closed = false
@@ -66,6 +71,7 @@ internal class LanLink(
     fun writable() = frames.remainingCapacity() > 0
     fun send(frame: Notice.Frame) = frames.add(frame)
     fun move(delta: Int) = steps.offer(delta)
+    fun confirmResult() = settled.countDown()
 
     private val worker = thread(name = "TruckLuck-LAN", isDaemon = true) {
         try {
@@ -129,17 +135,41 @@ internal class LanLink(
         output.writeByte(options.rider.ordinal)
         output.flush()
         notices.put(Notice.Start(options, seed, rider))
-        while (!closed) {
-            val frame = frames.poll(TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS) ?: throw IOException()
-            output.writeByte(frame.host)
-            output.writeByte(frame.guest)
-            output.writeByte(frame.ms)
-            output.writeBoolean(frame.last)
-            output.flush()
-            val step = input.readByte().toInt()
-            require(step in -1..1)
-            if (frame.last) return
-            if (step != 0) notices.put(Notice.Step(step))
+        val pending = ArrayBlockingQueue<Notice.Frame>(MAX_IN_FLIGHT)
+        val sender = thread(name = "TruckLuck-frames", isDaemon = true) {
+            try {
+                while (!closed) {
+                    val frame = frames.take()
+                    pending.put(frame)
+                    output.writeByte(frame.host)
+                    output.writeByte(frame.guest)
+                    output.writeByte(frame.ms)
+                    output.writeBoolean(frame.last)
+                    output.flush()
+                    if (frame.last) break
+                }
+            } catch (_: InterruptedException) {
+                // 读端退出时唤醒等待帧或窗口的发送线程。
+            } catch (_: IOException) {
+                releaseSockets() // 由读端统一报告断线。
+            }
+        }
+        try {
+            while (true) {
+                val step = input.readByte().toInt()
+                val frame = pending.poll() ?: throw IOException()
+                require(step in -1..1)
+                if (frame.last) {
+                    require(step == 0)
+                    sender.join()
+                    output.writeByte(0)
+                    output.flush()
+                    return
+                }
+                if (step != 0) notices.put(Notice.Step(step))
+            }
+        } finally {
+            sender.interrupt()
         }
     }
 
@@ -160,12 +190,18 @@ internal class LanLink(
             val host = input.readByte().toInt()
             val guest = input.readByte().toInt()
             val ms = input.readUnsignedByte()
-            val last = input.readBoolean()
+            val last = input.readUnsignedByte().also { require(it <= 1) } == 1
             require(host in -1..1 && guest in -1..1 && ms in 1..100)
             notices.put(Notice.Frame(host, guest, ms, last))
+            if (last) {
+                if (!settled.await(TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS)) throw IOException()
+                output.writeByte(0)
+                output.flush()
+                require(input.readByte().toInt() == 0)
+                return
+            }
             output.writeByte(steps.poll() ?: 0)
             output.flush()
-            if (last) return
         }
     }
 

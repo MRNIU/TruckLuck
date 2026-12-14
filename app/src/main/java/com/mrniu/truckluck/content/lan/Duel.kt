@@ -29,8 +29,13 @@ internal class Duel(private val round: Round) {
 
     fun host() {
         if (active) return
+        connect(LanLink(round.options))
+    }
+
+    fun connect(socket: LanLink) {
+        check(!active)
         room = Room(Lobby.CONNECTING)
-        link = LanLink(round.options)
+        link = socket
     }
 
     fun enterAddress() {
@@ -58,10 +63,7 @@ internal class Duel(private val round: Round) {
             address == null -> room = room.copy(invalid = true)
             room.status == Lobby.ADDRESS -> room = room.copy(status = Lobby.PIN, invalid = false)
             pin == null || pin !in 1000..9999 -> room = room.copy(invalid = true)
-            else -> {
-                link = LanLink(round.options, address, pin)
-                room = Room(Lobby.CONNECTING)
-            }
+            else -> connect(LanLink(round.options, address, pin))
         }
     }
 
@@ -89,6 +91,7 @@ internal class Duel(private val round: Round) {
                     round.setDuelLanes(event.guest, event.host)
                     round.advance(event.ms.toLong())
                     if (event.last != (round.phase == Phase.RESULT)) return fail()
+                    if (event.last) socket.confirmResult()
                 }
                 Notice.Disconnected -> return fail()
                 Notice.Finished -> {

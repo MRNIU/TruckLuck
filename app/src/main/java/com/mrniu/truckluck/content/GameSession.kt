@@ -101,7 +101,11 @@ internal class GameSession(
                     page = Page.ROOM
                     return
                 }
-                Command.LEFT, Command.RIGHT -> return duel.move(command)
+                Command.LEFT, Command.RIGHT -> {
+                    duel.move(command)
+                    if (duel.room.status == Lobby.FAILED) page = Page.ROOM
+                    return
+                }
                 else -> return
             }
         }
