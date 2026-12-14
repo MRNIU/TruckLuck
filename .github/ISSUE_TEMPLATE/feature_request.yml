@@ -1,0 +1,19 @@
+name: 玩法或功能建议
+description: 描述希望改进的游戏体验、可访问性或开发流程
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 当前遇到的问题
+      placeholder: 哪一段游戏流程受影响？在什么设备上出现？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望行为与验证方式
+      placeholder: 描述一次具体操作、画面反馈和预期结果。
+    validations:
+      required: true

@@ -1,0 +1,77 @@
+# 参与开发
+
+开发规则见 [AGENTS.md](AGENTS.md)，操作与玩法见 [README](README.md)。本项目使用单模块 Gradle 工程，在 Android Studio 中打开仓库根目录即可。
+
+## 构建
+
+优先使用 devbox。构建需要 JDK 21、Android SDK Platform 35、Build Tools 36.0.0、platform-tools。仓库带有 Gradle Wrapper。PICO Spatial BOM 与插件版本见 [版本目录](gradle/libs.versions.toml)，仓库地址见 [settings.gradle.kts](settings.gradle.kts)。首次构建需能访问依赖仓库。
+
+在已有这些工具的 macOS 环境中可直接运行以下命令。
+
+```bash
+export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
+
+SDK 路径也可写入本机 `local.properties` 的 `sdk.dir`。不同环境不要共用其中的绝对路径。依赖已缓存时可加 `--offline`。有需要时，在配置好 JDK 和 SDK 的 devbox 中使用 `docker exec -w /workspace/MRNIU/TruckLuck devbox ./gradlew :app:assembleDebug`。
+
+## PICO 模拟器与设备
+
+需要 PICO Spatial 系统镜像。先运行 `pico-cli emulator doctor` 和 `pico-cli emulator list --managed-only`，优先复用现有兼容实例。也可用 Android Studio 的 PICO 工具窗口。独立创建实例时仅执行一次 create。
+
+```bash
+AVD=TruckLuck_PICO_6_3
+PICO_BUNDLE="$HOME/Library/PICO/sdk/6.3/emulator"
+pico-cli emulator create --avd "$AVD" --location "$PICO_BUNDLE"
+pico-cli emulator start --avd "$AVD" --location "$PICO_BUNDLE"
+```
+
+本机 6.3.1 图形版还有一条启动路径。CLI 版本匹配失败或脚本清除 AVD 路径时，可把 `AVD` 设为实际名称，在端口 5580 空闲时运行下面的命令。这种临时方式不保存应用安装与快照。当前安装没有无窗口可执行文件。
+
+```bash
+env ANDROID_AVD_HOME="$HOME/.pico/avd" \
+    ANDROID_SDK_ROOT="$PICO_BUNDLE/system-images" \
+    "$PICO_BUNDLE/emulator" -avd "$AVD" -read-only -no-snapshot -no-boot-anim -no-audio -port 5580
+```
+
+在另一个终端通过 `adb devices -l` 找出目标。以下示例使用本次临时端口对应的 serial。核对模拟器名称、连接状态和 `sys.boot_completed` 为 1 后再安装。真机部署改用真机 serial，跳过 `emu` 命令。
+
+```bash
+SERIAL=emulator-5580
+adb -s "$SERIAL" emu avd name
+adb -s "$SERIAL" get-state
+adb -s "$SERIAL" shell getprop sys.boot_completed
+adb -s "$SERIAL" install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s "$SERIAL" shell am start -W -n com.mrniu.truckluck/.platform.LaunchActivity
+```
+
+## 操作验收
+
+| 路径 | 预期 |
+| --- | --- |
+| 开局后保持中道 | 从路面看见卡车正对自己驶来，被撞后第一人称视点向上、向后移动再落地，路牌显示零分，地平线不翻滚 |
+| 重开后在首车抵达前点左箭头 | 视点回到中道起点再切到左道，首车位于自己右侧，躲过得一分，下一辆车出现 |
+| 摇杆横推并保持，再回中横推 | 每次只移动一条道，最外侧不越界 |
+| 游戏中、飞行中、结算时点返回或按 B / Y | 回到标题，再次返回退出 |
+| 切换系统语言 | 应用名称、路牌和结算页使用同一语言 |
+
+模拟器注入 `KEYCODE_BACK` 时，Stage 可能会拦截事件。请分别验证路牌、实体手柄和系统回调。检查进入 Full Stage 时，可在日志中查找 `TruckLuckStage`、`stageStyle=3` 和 `immersion=100`。Spatial 画面使用专用截图工具，普通 `adb screencap` 可能拿不到独立合成层。示例命令如下。
+
+```bash
+pico-cli capture screenshot --device "$SERIAL" --spatial --size 1600x900 --out captures/round.png
+```
+
+使用前在本机建好 `captures/` 目录。模拟器截图只说明该视角下的画面。真机还要检查两眼融合、坐姿与站姿眼高、摇杆响应、转头跟踪，以及换道和腾空落地时的舒适度。提交问题附设备型号、系统与应用版本、动作顺序、期望和实际行为。日志中移除个人信息。
+
+## 工程习惯
+
+- 仓库内按 [EditorConfig](.editorconfig) 编辑。分支用 `feat/`、`fix/`、`docs/`、`chore/`。
+- 新克隆执行 `git config --local commit.template .gitmessage`。用中文 Conventional Commits，例如 `feat(core): 增加连续避让计分`。每个提交用 `git commit -s` 附 DCO 签署，一次提交只做一件事。
+- 变更规则时同步对应的纯 Kotlin 测试。PR 记录实际执行的检查及未覆盖项，遵守 [行为准则](CODE_OF_CONDUCT.md)。
+- CI 在主分支、PR 或手动触发时跑单测、Lint 和 Debug 构建。发布签名与商店资料见 [发布清单](store/RELEASE.md)。
+
+## 本地资料
+
+PICO SDK 6.3 的本地资料目录下有 `documentation/`、`api-reference/` 和 `sample-snippets/`。原生 API 还可查 Gradle 缓存中对应版本的 sources JAR。需要 PICO 的本地 AI 工具集成时，可在本仓库独立执行 `pico-cli project configure`，按当前环境选择工具。构建本身无需旧工程的插件文件。
