@@ -2,11 +2,16 @@
 
 package com.mrniu.truckluck.content.lan
 
+import com.mrniu.truckluck.content.Records
+import com.mrniu.truckluck.core.Command
 import com.mrniu.truckluck.core.Difficulty
 import com.mrniu.truckluck.core.Mode
 import com.mrniu.truckluck.core.Options
+import com.mrniu.truckluck.core.Outcome
+import com.mrniu.truckluck.core.Phase
 import com.mrniu.truckluck.core.Rider
 import com.mrniu.truckluck.core.Road
+import com.mrniu.truckluck.core.Round
 import com.mrniu.truckluck.core.Vehicle
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,6 +63,41 @@ class LanLinkTest {
                 assertEquals(Notice.Finished, client.await())
                 assertEquals(Notice.Finished, server.await())
             }
+        }
+    }
+
+    @Test
+    fun sameSeedAndMirroredPositionsProduceMatchingCollisionsAndSettlement() {
+        for (bothHit in listOf(false, true)) {
+            val a = Round().apply { beginDuel(host, 54) }
+            val b = Round().apply { beginDuel(host.copy(rider = guest.rider), 54) }
+            a.apply(Command.PAUSE)
+            assertEquals(Phase.DODGING, a.phase)
+            repeat(10) {
+                assertEquals(a.wave, b.wave)
+                val safe = (-1..1).filter { a.wave.hit(it) == null }
+                a.setDuelLanes(safe.first(), safe.last())
+                b.setDuelLanes(safe.last(), safe.first())
+                a.advance(a.etaMs)
+                b.advance(b.etaMs)
+            }
+            val prior = a.score
+            val finalCars = a.wave.cars.size
+            val hit = a.wave.blocked.first()
+            val other = if (bothHit) hit else (-1..1).first { a.wave.hit(it) == null }
+            a.setDuelLanes(hit, other)
+            b.setDuelLanes(other, hit)
+            a.advance(a.etaMs + 2000)
+            b.advance(b.etaMs + 2000)
+            assertEquals(Phase.RESULT, a.phase)
+            assertEquals(prior, a.score)
+            assertEquals(if (bothHit) prior else prior + finalCars, b.score)
+            val stats = Records().include(b)
+            assertEquals(b.score, stats.dodged)
+            assertEquals(b.score, stats.best[Mode.DUEL])
+            assertEquals(if (bothHit) 0 else 1, stats.wins)
+            assertEquals(if (bothHit) Outcome.DRAW else Outcome.LOST, a.outcome)
+            assertEquals(if (bothHit) Outcome.DRAW else Outcome.WON, b.outcome)
         }
     }
 

@@ -39,8 +39,8 @@ class RoundTest {
         assertEquals(1, round.playerLane)
         round.advance(101)
         assertEquals(1, round.score)
-        assertTrue(round.truckLane in -1..1)
-        assertEquals(100f / 2880f, round.approach)
+        assertTrue(round.wave.cars.first().lane in -1..1)
+        assertEquals(100L, round.wave.gapMs - round.etaMs)
         round.apply(Command.START)
         assertEquals(1, round.score)
     }
@@ -50,16 +50,16 @@ class RoundTest {
         round.apply(Command.START)
         round.apply(Command.RIGHT)
         round.advance(3000)
-        repeat(1 - round.truckLane) { round.apply(Command.LEFT) }
+        repeat(1 - round.wave.cars.first().lane) { round.apply(Command.LEFT) }
         round.advance(5000)
         assertEquals(Phase.RESULT, round.phase)
         assertEquals(1, round.score)
         round.apply(Command.START)
         assertEquals(Phase.DODGING, round.phase)
         assertEquals(0, round.score)
-        assertEquals(0, round.truckLane)
+        assertEquals(0, round.wave.cars.first().lane)
         assertEquals(0, round.playerLane)
-        assertEquals(0f, round.approach)
+        assertEquals(3000L, round.etaMs)
     }
 
     @Test
