@@ -10,6 +10,11 @@ internal enum class Difficulty(val pace: Float) { EASY(0.82f), NORMAL(1f), HARD(
 internal enum class Road { NATIONAL, EXPRESS, TUNNEL, NIGHT }
 internal enum class Rider { COURIER, RACER, ASTRONAUT }
 
+private const val TURN_START_MS = 1550
+private const val TURN_DURATION_MS = 600
+private const val SIGNAL_MS = 2250L
+private const val BLINK_MS = 160
+
 internal enum class Vehicle(val pace: Float, val impulse: Float) {
     CAR(1.14f, 0.68f), VAN(1.05f, 0.82f), TRUCK(1f, 1f), WIDE(0.88f, 1.15f),
 }
@@ -32,12 +37,14 @@ internal data class Car(val kind: Vehicle, val lane: Int, val from: Int = lane) 
 
     fun covers(position: Int) = position == lane || (kind == Vehicle.WIDE && position == lane + 1)
 
-    fun signaling(etaMs: Long) = direction != 0 && etaMs in 950L..2250L
+    fun signaling(etaMs: Long) = direction != 0 && etaMs in (TURN_START_MS - TURN_DURATION_MS)..SIGNAL_MS
+
+    fun blinking(etaMs: Long) = signaling(etaMs) && (SIGNAL_MS - etaMs) / BLINK_MS % 2 == 0L
 
     fun across(etaMs: Long): Float {
         if (kind == Vehicle.WIDE) return lane + 0.5f
         if (direction == 0) return lane.toFloat()
-        val t = ((1550 - etaMs) / 600f).coerceIn(0f, 1f)
+        val t = ((TURN_START_MS - etaMs).toFloat() / TURN_DURATION_MS).coerceIn(0f, 1f)
         return from + direction * t * t * (3 - 2 * t)
     }
 }
@@ -98,7 +105,16 @@ internal class Traffic(private val options: Options, private val random: Random)
             previous.hit(edge) == null && cars.any { it.covers(edge) }
         }
         // 即使从上一波最不利的安全车道出发，也留出两次横推及回中的时间。
-        val minimum = if (crossRoad) 1650 else 1100
+        // 变道车成为首车后才横移。标准和轻松分别多留一、两个灯光切换间隔。
+        val minimum = when {
+            crossRoad -> 1650
+            cars.any { it.direction != 0 } -> TURN_START_MS + when (options.difficulty) {
+                Difficulty.EASY -> 2 * BLINK_MS
+                Difficulty.NORMAL -> BLINK_MS
+                Difficulty.HARD -> 0
+            }
+            else -> 1100
+        }
         val gap = (delay / pace).roundToInt().coerceAtLeast(minimum)
         return Wave(index, gap.toLong(), speed, cars)
     }

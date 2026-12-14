@@ -22,6 +22,11 @@ class TrafficTest {
                     assertTrue(row.blocked.size in 1..2)
                     assertTrue(row.cars.all { it.lane in -1..1 && it.from in -1..1 })
                     assertTrue(row.cars.all { abs(it.direction) <= 1 })
+                    for (car in row.cars) if (car.direction != 0) {
+                        assertEquals(car.from.toFloat(), car.across(row.gapMs))
+                        assertTrue(car.signaling(1550))
+                        assertEquals(car.lane.toFloat(), car.across(950))
+                    }
                     if (kind != null) assertTrue(row.cars.all { it.kind == kind })
                     for (lane in -1..1) if (previous.hit(lane) == null) {
                         val steps = (-1..1).filter { row.hit(it) == null }.minOf { abs(it - lane) }
@@ -35,6 +40,21 @@ class TrafficTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun fastestTurnsLeaveTimeToReadTheFirstCarAtEveryDifficulty() {
+        val gaps = Difficulty.entries.map { difficulty ->
+            val flow = Traffic(Options(Mode.EXTREME, difficulty, Vehicle.CAR), Random(57))
+            val row = flow.next(flow.next(flow.next(null)))
+            val car = row.cars.single()
+            assertTrue(car.signaling(row.gapMs))
+            assertEquals(car.from.toFloat(), car.across(row.gapMs))
+            assertTrue(row.hit(car.from) == null)
+            assertEquals(car, row.hit(car.lane))
+            row.gapMs
+        }
+        assertEquals(listOf(1870L, 1710L, 1550L), gaps)
     }
 
     @Test

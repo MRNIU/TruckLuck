@@ -59,8 +59,7 @@ internal inline fun Round.forEachCar(draw: (Car, Float, Float, Int) -> Unit) {
         val eta = if (i == 0) etaMs else etaMs + row.gapMs
         val z = row.front(eta)
         for (car in row.cars) {
-            val blink = car.signaling(eta) && (2250 - eta) / 160 % 2 == 0L
-            draw(car, car.across(eta) * LANE_WIDTH, z, if (blink) car.direction else 0)
+            draw(car, car.across(eta) * LANE_WIDTH, z, if (car.blinking(eta)) car.direction else 0)
         }
     }
 }
