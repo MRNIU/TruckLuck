@@ -15,19 +15,37 @@ internal const val CONTACT_Z = -1.7f
 /** 玩家相对于路面的位移，单位为米。眼高和朝向始终由头显提供。 */
 internal data class FirstPersonView(val x: Float, val height: Float, val back: Float)
 
+private val standing = (-1..1).map { FirstPersonView(it * LANE_WIDTH, 0f, 0f) }
+
 internal fun firstPersonView(round: Round, rival: Boolean = false): FirstPersonView {
     val lane = if (rival) round.rivalLane else round.playerLane
     val launched = if (rival) {
         round.outcome == Outcome.WON || round.outcome == Outcome.DRAW
     } else round.outcome != Outcome.WON
     val jump = round.launch
-    if (!launched || jump == null) return FirstPersonView(lane * LANE_WIDTH, 0f, 0f)
+    if (!launched || jump == null) return standing[lane + 1]
     val t = round.flight
     val scale = if (!rival && round.options.gentle) 0.2f else 1f
     return FirstPersonView(
         lane * LANE_WIDTH,
         4f * jump.height * t * (1f - t) * scale,
         jump.distance * t * scale,
+    )
+}
+
+internal data class ImpactView(val x: Float, val height: Float, val scale: Float)
+
+/** 火花从实际被撞的车道抛出，独立于车身中心和玩家视点。 */
+internal fun impactView(round: Round): ImpactView? {
+    if (round.phase != Phase.AIRBORNE || round.options.gentle) return null
+    val age = round.flight * checkNotNull(round.launch).durationMs / 1000f
+    if (age >= 0.32f) return null
+    val lane = if (round.outcome == Outcome.WON) round.rivalLane else round.playerLane
+    val progress = age / 0.32f
+    return ImpactView(
+        lane * LANE_WIDTH,
+        0.85f + 2.2f * age - 4.905f * age * age,
+        0.36f + 1.65f * progress * (2f - progress),
     )
 }
 

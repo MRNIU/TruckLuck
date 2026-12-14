@@ -94,4 +94,35 @@ class FirstPersonViewTest {
         assertEquals(0f, firstPersonView(round).back)
         assertTrue(firstPersonView(round, rival = true).height > 1f)
     }
+
+    @Test
+    fun wideImpactStartsAtThePlayersLaneAndDispersesBeforeLanding() {
+        round.configure(Options(vehicle = Vehicle.WIDE))
+        round.apply(Command.START)
+        round.apply(Command.LEFT)
+        assertEquals(null, impactView(round))
+        round.advance(round.etaMs)
+        val start = checkNotNull(impactView(round))
+        assertEquals(-LANE_WIDTH, start.x)
+        round.advance(140)
+        val burst = checkNotNull(impactView(round))
+        assertTrue(burst.height > start.height)
+        assertTrue(burst.scale > start.scale)
+        round.advance(200)
+        assertEquals(null, impactView(round))
+        round.apply(Command.BACK)
+        round.configure(Options(gentle = true))
+        round.apply(Command.START)
+        round.advance(round.etaMs)
+        assertEquals(null, impactView(round))
+    }
+
+    @Test
+    fun winnerSeesTheOpponentsImpactInTheirLane() {
+        round.beginDuel(Options(mode = Mode.DUEL, vehicle = Vehicle.WIDE), 7)
+        round.setDuelLanes(1, 0)
+        round.advance(round.etaMs)
+        assertEquals(0f, checkNotNull(impactView(round)).x)
+        assertEquals(LANE_WIDTH, firstPersonView(round).x)
+    }
 }

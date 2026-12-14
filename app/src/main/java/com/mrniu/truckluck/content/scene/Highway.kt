@@ -31,6 +31,9 @@ internal class Highway {
     }
     private var shownRoad: Road? = null
     private var shownRider: Rider? = null
+    private var lastView: FirstPersonView? = null
+    private var lastPeer: FirstPersonView? = null
+    private var bursting = false
 
     suspend fun load() {
         for (road in Road.entries) {
@@ -52,7 +55,11 @@ internal class Highway {
 
     fun render(round: Round, preview: Boolean, rival: Rider?) {
         val view = firstPersonView(round)
-        world.position = Vector3(-view.x, -view.height, -view.back)
+        val changedLane = view.x != lastView?.x
+        if (view != lastView) {
+            world.position = Vector3(-view.x, -view.height, -view.back)
+            lastView = view
+        }
         val road = round.options.road
         if (shownRoad != road) {
             roads[shownRoad]?.enabled = false
@@ -65,6 +72,7 @@ internal class Highway {
             riders[rider]?.enabled = true
             shownRider = rider
         }
+        if (preview || rival == null) lastPeer = null
         when {
             preview -> {
                 pose.position = Vector3(0f, 0f, -4.45f)
@@ -73,17 +81,22 @@ internal class Highway {
             rival != null -> {
                 val peer = firstPersonView(round, rival = true)
                 // 对手与玩家同道时略偏向一侧，保留到来车的视线。
-                val offset = if (round.rivalLane == round.playerLane) 0.93f else 0f
-                pose.position = Vector3(peer.x + offset, peer.height, peer.back - 2.25f)
-                pose.quaternion = Quat(Vector3(0f, 1f, 0f), 3.14159f)
+                if (lastPeer == null) pose.quaternion = Quat(Vector3(0f, 1f, 0f), 3.14159f)
+                if (lastPeer != peer || changedLane) {
+                    val offset = if (round.rivalLane == round.playerLane) 0.93f else 0f
+                    pose.position = Vector3(peer.x + offset, peer.height, peer.back - 2.25f)
+                    lastPeer = peer
+                }
             }
         }
-        val hit = round.wave.hit(round.playerLane) ?: round.wave.hit(round.rivalLane)
-        val burst = hit != null && round.phase == Phase.AIRBORNE && round.flight < 0.30f && !round.options.gentle
-        if (sparks.selfEnabled != burst) sparks.enabled = burst
-        if (burst) {
-            sparkPose.position = Vector3(hit.across(0) * LANE_WIDTH, 0.85f, CONTACT_Z + 0.12f)
-            sparkPose.scaleVector = Vector3(0.54f + round.flight * 6f)
+        val impact = impactView(round)
+        if (bursting != (impact != null)) {
+            bursting = impact != null
+            sparks.enabled = bursting
+        }
+        if (impact != null) {
+            sparkPose.position = Vector3(impact.x, impact.height, CONTACT_Z + 0.12f)
+            sparkPose.scaleVector = Vector3(impact.scale)
         }
         val headlights = road == Road.NIGHT || road == Road.TUNNEL
         if (!preview) {
