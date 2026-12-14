@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Copyright The TruckLuck Contributors -->
+<meta charset="utf-8">
+<title>TruckLuck · Store</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; width: 2560px; height: 1440px; overflow: hidden; background: #081e2b; color: #fff9da;
+    font-family: "DejaVu Sans", "Noto Sans CJK SC", sans-serif }
+  img, main { position: absolute; inset: 0; width: 100%; height: 100% }
+  main { background: linear-gradient(90deg, #061923f7, #061923e6 24%, #061923b5 34%, transparent 49%) }
+  article { position: absolute; top: 50%; left: 164px; transform: translateY(-50%) }
+  header { display: flex; align-items: center; gap: 30px; font-size: 38px; font-weight: 700; letter-spacing: 4px }
+  b { background: #00594f; border: 5px solid; border-radius: 14px; padding: 10px 24px; letter-spacing: 1px }
+  h1 { margin: 60px 0 54px; font-size: 122px; letter-spacing: -3px; line-height: 1.15 }
+  :lang(en) h1 { font-size: 99px; letter-spacing: -4px }
+  strong { display: block; color: #ffcc47 }
+  p { margin: 0; color: white; font-size: 46px; line-height: 1.58; white-space: pre }
+  :lang(en) p { font-size: 42px }
+  footer { margin-top: 75px; display: flex; gap: 12px; transform: skewX(-24deg) }
+  i { background: #ffffff52; width: 69px; height: 13px }
+  i.active { background: #ffcc47; width: 146px }
+</style>
+<img alt="">
+<main>
+  <article>
+    <header><b></b><span></span></header>
+    <h1><span></span><strong></strong></h1>
+    <p></p>
+    <footer></footer>
+  </article>
+</main>
+<script>
+  const scenes = ['title', 'bridge', 'wide', 'flight', 'result', 'duel']
+  const copy = {
+    zh: [
+      ['山间国道', '三条车道', '往哪边躲？', '看路牌，找空道。\n轻推摇杆，横移一道。'],
+      ['斜拉桥高速', '最后一刻', '擦肩而过', '最后 0.35 秒闪到空道。\n连续擦肩，最高拿 5 倍分。'],
+      ['隧道', '一辆大车', '占了两道', '看清超宽车占了哪两道，\n在车头抵达前躲进空道。'],
+      ['城市夜路', '这一次', '迎面起飞', '大运模式有八波车。\n选一辆，看看能飞多远。'],
+      ['大运模式', '飞出六米', '拿下六十分', '每飞出 0.1 米得 1 分。\n开启减弱腾空，得分照算。'],
+      ['局域网双人', '同一波车', '谁能躲过？', '两台头显连入同一局域网。\n先被撞的输，同时被撞算平。']
+    ],
+    en: [
+      ['HIGHWAY', 'Three lanes.', 'Which way?', 'Read the sign. Find a gap.\nFlick the stick to move one lane.'],
+      ['FREEWAY', 'Cut it', 'close.', 'Dodge in the last 0.35 seconds.\nChain close calls for up to 5×.'],
+      ['TUNNEL', 'One truck.', 'Two lanes.', 'Spot the lane left open.\nGet there before the truck does.'],
+      ['NIGHT', 'Pick a hit.', 'Take flight.', 'Launch gives you eight waves.\nChoose your ride into the air.'],
+      ['LAUNCH', 'Six meters.', 'Sixty points.', 'Each 0.1 m scores one point.\nGentle flight keeps your score.'],
+      ['LAN DUEL', 'Same road.', 'Last to fall.', 'Two headsets on one LAN.\nHit at the same time? A draw.']
+    ]
+  }
+  const [lang, number] = (location.hash.slice(1) || 'zh-01').split('-')
+  const index = Number(number) - 1
+  document.documentElement.lang = lang
+  document.querySelector('img').src = '../screenshots/' + lang + '/' + scenes[index] + '.png'
+  document.querySelector('b').textContent = 'TL ' + number
+  const fields = ['header span', 'h1 span', 'strong', 'p']
+  fields.forEach((selector, i) => document.querySelector(selector).textContent = copy[lang][index][i])
+  scenes.forEach((_, i) => {
+    const line = document.createElement('i')
+    if (i === index) line.className = 'active'
+    document.querySelector('footer').append(line)
+  })
+</script>
