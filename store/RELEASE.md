@@ -2,6 +2,8 @@
 
 当前候选为 **0.2.0（2），已在本地正式签名，未发布**。以下软件检查记录于 2026-12-14。真机验收与商店审核尚未进行。
 
+[商店资料目录](README.md) · [注册、分级与中英文审核说明](REGISTRATION.md) · [GitHub 签名配置](GITHUB.md)
+
 ## 候选包
 
 - [x] 核对 [gradle.properties](../gradle.properties) 与 APK，包名 `com.mrniu.truckluck`，版本从 0.1.0（1）升至 0.2.0（2）。已更新 [CHANGELOG](../CHANGELOG.md)。
@@ -49,7 +51,7 @@
 
 缺少签名配置时产生的未签名包不能分发。Debug 包仅供测试。
 
-[Release 工作流](../.github/workflows/release.yml) 使用独立配置的 `ANDROID_KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS` 和 `KEY_PASSWORD`。普通分支手动触发可构建签名产物。标签须与有效版本匹配，例如 `v0.2.0`。在版本标签上运行会触发 GitHub Release，事先核对发布授权。
+[Release 工作流](../.github/workflows/release.yml) 仅在远端代签时需要[四项仓库 Secrets](GITHUB.md)。普通分支手动触发可构建签名产物。标签须与有效版本匹配，例如 `v0.2.0`。在版本标签上运行会触发 GitHub Release，事先核对发布授权。
 
 - [x] 本地隔离演练确认版本标签不符和密钥缺失时会失败。未配置远端签名密钥，未运行远端发布工作流。
 - [x] 正式包通过 16 KiB 对齐检查与 APK 验签。签名证书与 TruckLuck 独立密钥匹配，证书 SHA-256 为 `050b4d35db556028a8c45c53e1f352ff9ff3bdfdc0d42a8417d17559bace5311`。
@@ -60,6 +62,7 @@
 - [x] 复核[中文简介](listing.zh.md)和[英文简介](listing.en.md)。路牌 G318、G50 是场景装饰，不宣称还原真实路线或得到车辆品牌授权。
 - [x] 准备[完整及分层图标](../app/src/main/res/drawable-nodpi/)、[双语横版和方版宣传图](art/)、[中文隐私说明](privacy.zh.md)和[英文隐私说明](privacy.en.md)。正式签名包在模拟器上拍摄中英文各 6 张 2560×1440 截图，涵盖标题、桥上避让、隧道超宽车、夜路撞飞、结算和双人对战。
 - [x] 双语隐私说明列出项目维护者 The TruckLuck Contributors 和[项目反馈页](https://github.com/MRNIU/TruckLuck/issues)，提醒玩家不要提交个人资料。
+- [x] 准备中英文各两张 JPG 海报、六张带说明的详情图、分字段的商店文案与审核操作说明。运行截图和排版图分别保存。
 - [ ] 按 [PICO 首次发布指南](https://developer.picoxr.com/document/distribute/app-publish-first-version/) 和目标地区控制台复核素材与截图。填写分级问卷，说明第一人称交通碰撞、模拟腾空、无血腥画面、局域网双人，无聊天或付费项目。由平台确定分级。
 - [ ] 核对发布账号主体和联系渠道，复核平台 SDK 数据用途，提供公开可访问的隐私链接。
 - [ ] 在目标设备上验证全新安装、升级及退出。候选包验收完成后再填写商店兼容范围。
