@@ -6,4 +6,6 @@
 *.jks binary
 *.keystore binary
 *.png binary
+*.glb binary
+*.wav binary
 *.apk binary
