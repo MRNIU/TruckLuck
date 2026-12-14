@@ -85,7 +85,7 @@ internal class Fleet(private val root: Entity) {
     private val pools = Vehicle.entries.associateWith { mutableListOf<VehicleModel>() }
     private val count = IntArray(Vehicle.entries.size)
 
-    suspend fun load() {
+    suspend fun load(directory: String) {
         val beam = Entity.loadSuspend("asset://models/beam.glb")
         for (side in listOf(-1, 1)) {
             val lamp = Entity().apply {
@@ -95,7 +95,7 @@ internal class Fleet(private val root: Entity) {
             beams.addChild(lamp)
         }
         for ((kind, pool) in pools) {
-            val asset = Entity.loadSuspend("asset://models/${kind.name.lowercase()}.glb")
+            val asset = Entity.loadSuspend("${directory}${kind.name.lowercase()}.glb")
             pool.add(VehicleModel(root, asset, beams).also { it.hide() })
         }
     }

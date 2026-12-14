@@ -1,0 +1,28 @@
+TruckLuck · Model and texture credits
+
+Original scenery, vehicles, outfits and mascots © The TruckLuck Contributors.
+The game uses fictional, unbadged designs. Vehicle and AI names describe
+inspiration. No manufacturer or AI provider sponsorship is implied.
+
+Solar System Scope — Solar System Textures
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Earth Day Map, Earth Clouds, Stars + Milky Way. The realistic Moon scene
+combines the maps with cloud cover, lighting and a new projection. Textures
+were color adjusted and re-encoded. These textures retain their CC BY license.
+
+Poly Haven — CC0 https://polyhaven.com/license
+Rob Tuytel: https://polyhaven.com/a/asphalt_02 and https://polyhaven.com/a/snow_02
+Dario Barresi: https://polyhaven.com/a/sandy_gravel_02
+Greg Zaal and Jarod Guest:
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+https://polyhaven.com/a/qwantani_dusk_1_puresky
+https://polyhaven.com/a/qwantani_late_afternoon_puresky
+Ground color, normal and material maps were resized and adapted.
+Panoramic skies were tone mapped for mobile rendering.
+
+MakeHuman — CC0 base mesh, adapted for the Pilot and Guide heads
+https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
+Data Collection AB, Joel Palmius, Jonas Hauquier and MakeHuman contributors.
+https://creativecommons.org/publicdomain/zero/1.0/

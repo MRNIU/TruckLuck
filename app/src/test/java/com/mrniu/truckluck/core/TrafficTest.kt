@@ -43,6 +43,55 @@ class TrafficTest {
     }
 
     @Test
+    fun variantsKeepTheirClassTimingImpactScoreAndRestart() {
+        for ((variant, reference) in listOf(
+            Vehicle.JIEFANG to Vehicle.TRUCK, Vehicle.DONGFENG to Vehicle.TRUCK,
+            Vehicle.TESLA to Vehicle.CAR, Vehicle.XIAOMI to Vehicle.CAR,
+        )) {
+            fun start(kind: Vehicle, style: ArtStyle) = Round(Random(57)).apply {
+                configure(Options(mode = Mode.LUCK, vehicle = kind, road = Road.MOON, style = style))
+                apply(Command.START)
+            }
+            val expected = start(reference, ArtStyle.ANIME)
+            val actual = start(variant, ArtStyle.REALISTIC)
+            val eta = expected.etaMs
+            assertEquals(eta, actual.etaMs)
+            assertEquals(expected.wave.speed, actual.wave.speed)
+            for (r in listOf(expected, actual)) {
+                r.advance(eta - 1)
+                assertEquals(Phase.DODGING, r.phase)
+                r.advance(1)
+                assertEquals(Phase.AIRBORNE, r.phase)
+                r.advance(checkNotNull(r.launch).durationMs)
+                assertEquals(Phase.RESULT, r.phase)
+            }
+            assertEquals(expected.launch, actual.launch)
+            assertEquals(expected.score, actual.score)
+            actual.apply(Command.START)
+            actual.apply(Command.RIGHT)
+            actual.advance(eta)
+            assertEquals(1, actual.dodged)
+            assertEquals(null, actual.launch)
+            assertEquals(0, actual.score)
+        }
+    }
+
+    @Test
+    fun mixedTrafficIncludesEveryVariantAndDoesNotDependOnLocalArt() {
+        val first = Traffic(Options(), Random(57))
+        val second = Traffic(Options(style = ArtStyle.REALISTIC, rider = Rider.GUGU), Random(57))
+        var previous: Wave? = null
+        val seen = mutableSetOf<Vehicle>()
+        repeat(180) {
+            val wave = first.next(previous)
+            assertEquals(wave, second.next(previous))
+            seen.add(wave.cars.first().kind)
+            previous = wave
+        }
+        assertEquals(Vehicle.entries.toSet(), seen)
+    }
+
+    @Test
     fun fastestTurnsLeaveTimeToReadTheFirstCarAtEveryDifficulty() {
         val gaps = Difficulty.entries.map { difficulty ->
             val flow = Traffic(Options(Mode.EXTREME, difficulty, Vehicle.CAR), Random(57))

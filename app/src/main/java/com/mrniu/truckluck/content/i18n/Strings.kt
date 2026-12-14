@@ -35,6 +35,8 @@ internal class Strings(private val zh: Boolean) {
     val farthest = local("最远飞行", "Longest")
     val sound = local("音效", "Sound")
     val haptics = local("振动", "Haptics")
+    val anime = local("二次元", "Anime")
+    val realistic = local("写实", "Realistic")
     val gentle = local("减弱腾空", "Gentle flight")
     val level = local("关卡", "Level")
     val now = local("来车", "Now")
@@ -99,12 +101,25 @@ internal class Strings(private val zh: Boolean) {
         Road.EXPRESS -> local("高速", "Freeway")
         Road.TUNNEL -> local("隧道", "Tunnel")
         Road.NIGHT -> local("夜路", "Night")
+        Road.ALPINE -> local("雪山", "Alps")
+        Road.DUNES -> local("沙漠", "Desert")
+        Road.SHANGHAI -> local("上海", "Shanghai")
+        Road.MOON -> local("月球", "Moon")
+        Road.PACIFIC -> local("太平洋", "Pacific")
+        Road.AURORA -> local("极光湾", "Aurora")
     }
 
     fun rider(value: Rider) = when (value) {
         Rider.COURIER -> local("快递员", "Courier")
         Rider.RACER -> local("赛车手", "Racer")
         Rider.ASTRONAUT -> local("航天员", "Astronaut")
+        Rider.DEEPSEEK -> "DeepSeek"
+        Rider.GPT -> "GPT"
+        Rider.CLAUDE -> "Claude"
+        Rider.PEACH -> local("桃桃螈", "Peach")
+        Rider.GUGU -> local("咕咕嘎嘎", "Gugu")
+        Rider.PILOT -> local("飞行员", "Pilot")
+        Rider.GUIDE -> local("向导", "Guide")
     }
 
     fun vehicle(value: Vehicle?) = when (value) {
@@ -113,6 +128,10 @@ internal class Strings(private val zh: Boolean) {
         Vehicle.VAN -> local("面包车", "Van")
         Vehicle.TRUCK -> local("重卡", "Truck")
         Vehicle.WIDE -> local("超宽车", "Wide")
+        Vehicle.JIEFANG -> local("解放", "Jiefang")
+        Vehicle.DONGFENG -> local("东风", "Dongfeng")
+        Vehicle.TESLA -> local("特斯拉", "Tesla")
+        Vehicle.XIAOMI -> local("小米", "Xiaomi")
     }
 
     fun details(value: Vehicle?) = when (value) {
@@ -121,6 +140,10 @@ internal class Strings(private val zh: Boolean) {
         Vehicle.VAN -> local("车速较快，撞飞距离中等", "Quick, medium impact")
         Vehicle.TRUCK -> local("标准车速，撞飞距离远", "Standard speed, heavy impact")
         Vehicle.WIDE -> local("速度较慢，占两条车道", "Slow, blocks two lanes")
+        Vehicle.JIEFANG -> local("平头重卡 · 长距撞飞", "Cab-over truck · heavy impact")
+        Vehicle.DONGFENG -> local("长途重卡 · 长距撞飞", "Long-haul truck · heavy impact")
+        Vehicle.TESLA -> local("电动轿车 · 高速逼近", "Electric sedan · fast approach")
+        Vehicle.XIAOMI -> local("电动轿跑 · 高速逼近", "Electric fastback · fast approach")
     }
 
     fun result(value: Outcome?) = when (value) {

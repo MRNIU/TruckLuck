@@ -7,8 +7,9 @@ import kotlin.random.Random
 
 internal enum class Mode { ENDLESS, COURSE, TIMED, EXTREME, LUCK, DUEL }
 internal enum class Difficulty(val pace: Float) { EASY(0.82f), NORMAL(1f), HARD(1.16f) }
-internal enum class Road { NATIONAL, EXPRESS, TUNNEL, NIGHT }
-internal enum class Rider { COURIER, RACER, ASTRONAUT }
+internal enum class Road { NATIONAL, EXPRESS, TUNNEL, NIGHT, ALPINE, DUNES, SHANGHAI, MOON, PACIFIC, AURORA }
+internal enum class Rider { COURIER, RACER, ASTRONAUT, DEEPSEEK, GPT, CLAUDE, PEACH, GUGU, PILOT, GUIDE }
+internal enum class ArtStyle { ANIME, REALISTIC }
 
 private const val TURN_START_MS = 1550
 private const val TURN_DURATION_MS = 600
@@ -17,6 +18,7 @@ private const val BLINK_MS = 160
 
 internal enum class Vehicle(val pace: Float, val impulse: Float) {
     CAR(1.14f, 0.68f), VAN(1.05f, 0.82f), TRUCK(1f, 1f), WIDE(0.88f, 1.15f),
+    JIEFANG(1f, 1f), DONGFENG(1f, 1f), TESLA(1.14f, 0.68f), XIAOMI(1.14f, 0.68f),
 }
 
 internal data class Options(
@@ -29,6 +31,7 @@ internal data class Options(
     val sound: Boolean = true,
     val haptics: Boolean = true,
     val gentle: Boolean = false,
+    val style: ArtStyle = ArtStyle.ANIME,
 )
 
 /** lane 是抵达时占用的车道。超宽运输车占 lane 与右侧相邻车道。 */
@@ -58,6 +61,14 @@ internal data class Wave(val index: Int, val gapMs: Long, val speed: Float, val 
 internal const val LUCK_WAVES = 8
 internal const val LAST_LEVEL = 3
 
+// 混合车流先按原有四类抽取，同类换外形不改变出车概率、随机数消耗和速度。
+private val trafficClasses = listOf(
+    listOf(Vehicle.CAR, Vehicle.TESLA, Vehicle.XIAOMI),
+    listOf(Vehicle.VAN),
+    listOf(Vehicle.TRUCK, Vehicle.JIEFANG, Vehicle.DONGFENG),
+    listOf(Vehicle.WIDE),
+)
+
 // 每个数字代表占用车道的位图，低位到高位依次为左、中、右。闯关路线固定。
 private val courses = listOf(
     listOf(2, 1, 4, 3, 5, 6),
@@ -80,7 +91,10 @@ internal class Traffic(private val options: Options, private val random: Random)
             index == 0 -> Vehicle.TRUCK
             course -> listOf(Vehicle.VAN, Vehicle.CAR, Vehicle.TRUCK, Vehicle.WIDE)[index % 4]
             options.mode == Mode.LUCK && index == LUCK_WAVES - 1 -> Vehicle.WIDE
-            else -> Vehicle.entries.random(random)
+            else -> {
+                val variants = trafficClasses.random(random)
+                variants[index % variants.size]
+            }
         }
         val cars = when {
             index == 0 -> listOf(Car(kind, if (kind == Vehicle.WIDE) -1 else 0))

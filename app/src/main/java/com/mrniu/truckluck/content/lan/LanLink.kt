@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.random.Random
 
-internal const val VERSION = 0x544C0002
+internal const val VERSION = 0x544C0003
 private const val TIMEOUT_MS = 5000
 // 90 Hz 下约 110 ms。满窗时让房主暂停推进，不跳过判定帧。
 private const val MAX_IN_FLIGHT = 10

@@ -56,9 +56,9 @@ internal inline fun Round.forEachCar(draw: (Car, Float, Float, Int) -> Unit) {
     if (phase == Phase.READY) {
         val kind = options.vehicle ?: Vehicle.TRUCK
         val z = when (kind) {
-            Vehicle.CAR -> -6.5f
+            Vehicle.CAR, Vehicle.TESLA, Vehicle.XIAOMI -> -6.5f
             Vehicle.VAN -> -8.5f
-            Vehicle.TRUCK -> -11.5f
+            Vehicle.TRUCK, Vehicle.JIEFANG, Vehicle.DONGFENG -> -11.5f
             Vehicle.WIDE -> -12.5f
         }
         draw(Car(kind, 0), 0.65f, z, 0)

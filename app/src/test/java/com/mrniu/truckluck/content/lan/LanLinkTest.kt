@@ -5,6 +5,7 @@ package com.mrniu.truckluck.content.lan
 import com.mrniu.truckluck.content.GameSession
 import com.mrniu.truckluck.content.Page
 import com.mrniu.truckluck.content.Records
+import com.mrniu.truckluck.core.ArtStyle
 import com.mrniu.truckluck.core.Command
 import com.mrniu.truckluck.core.Difficulty
 import com.mrniu.truckluck.core.Mode
@@ -57,7 +58,7 @@ class LanLinkTest {
         LanLink(host, port = 0, bindAddress = loopback).use { server ->
             val room = server.await() as Notice.Listening
             Socket(loopback, room.port).use {
-                DataOutputStream(it.getOutputStream()).writeInt(0x544C0001)
+                DataOutputStream(it.getOutputStream()).writeInt(0x544C0002)
                 assertEquals(Notice.Disconnected, server.await())
             }
         }
@@ -86,6 +87,25 @@ class LanLinkTest {
                         assertEquals(Notice.Disconnected, client.await())
                     }
                 }
+            }
+        }
+    }
+
+    @Test
+    fun newCatalogTravelsOverLanWhileEachDeviceKeepsItsStyle() {
+        val loopback = checkNotNull(localAddress("127.0.0.1"))
+        val local = host.copy(road = Road.MOON, vehicle = Vehicle.XIAOMI, rider = Rider.DEEPSEEK)
+        val remote = guest.copy(rider = Rider.GUIDE, style = ArtStyle.REALISTIC, gentle = true)
+        LanLink(local, port = 0, bindAddress = loopback).use { server ->
+            val room = server.await() as Notice.Listening
+            LanLink(remote, loopback, room.code, room.port).use { client ->
+                val a = server.await() as Notice.Start
+                val b = client.await() as Notice.Start
+                assertEquals(local, a.options)
+                assertEquals(remote.copy(road = local.road, difficulty = local.difficulty, vehicle = local.vehicle), b.options)
+                assertEquals(Rider.GUIDE, a.rival)
+                assertEquals(Rider.DEEPSEEK, b.rival)
+                assertEquals(a.seed, b.seed)
             }
         }
     }

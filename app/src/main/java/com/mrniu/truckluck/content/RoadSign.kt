@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.mrniu.truckluck.content.i18n.Strings
 import com.mrniu.truckluck.content.lan.Lobby
 import com.mrniu.truckluck.content.lan.Room
+import com.mrniu.truckluck.core.ArtStyle
 import com.mrniu.truckluck.core.Command
 import com.mrniu.truckluck.core.Difficulty
 import com.mrniu.truckluck.core.LAST_LEVEL
@@ -129,7 +130,11 @@ private fun Menu(b: Board, w: Strings, send: Send) {
     if (b.page == Page.HOME) {
         Line {
             Text(
-                if (o.road == Road.EXPRESS) "G50" else "G318",
+                when (o.road) {
+                    Road.EXPRESS -> "G50"
+                    Road.NATIONAL, Road.TUNNEL, Road.NIGHT -> "G318"
+                    else -> "TL-${o.road.ordinal + 1}"
+                },
                 color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.background(Color.White).padding(4.dp)
                     .background(red).padding(horizontal = 16.dp, vertical = 6.dp),
@@ -149,6 +154,10 @@ private fun Menu(b: Board, w: Strings, send: Send) {
     }
     Line {
         Label(if (b.page == Page.MODES) w.selectMode else w.page(b.page), 50)
+        if (b.page == Page.SETTINGS || b.page == Page.ROAD || b.page == Page.GARAGE || b.page == Page.RIDER) {
+            Key(w.anime, o.style == ArtStyle.ANIME) { send { choose(o.copy(style = ArtStyle.ANIME)) } }
+            Key(w.realistic, o.style == ArtStyle.REALISTIC) { send { choose(o.copy(style = ArtStyle.REALISTIC)) } }
+        }
         Key(w.back) { send { command(Command.BACK) } }
     }
     when (b.page) {
@@ -164,23 +173,19 @@ private fun Menu(b: Board, w: Strings, send: Send) {
             }
             Label(w.rules(o), 35, ice)
         }
-        Page.ROAD -> Line {
-            Road.entries.forEach { road ->
-                Key(w.road(road), o.road == road) { send { choose(o.copy(road = road)) } }
-            }
+        Page.ROAD -> for (row in Road.entries.chunked(5)) Line {
+            for (road in row) Key(w.road(road), o.road == road) { send { choose(o.copy(road = road)) } }
         }
         Page.GARAGE -> {
-            Line {
-                (listOf(null) + Vehicle.entries).forEach { vehicle ->
+            for (row in (listOf(null) + Vehicle.entries).chunked(5)) Line {
+                for (vehicle in row) {
                     Key(w.vehicle(vehicle), o.vehicle == vehicle) { send { choose(o.copy(vehicle = vehicle)) } }
                 }
             }
             Label(w.details(o.vehicle), 36, ice)
         }
-        Page.RIDER -> Line {
-            Rider.entries.forEach { rider ->
-                Key(w.rider(rider), o.rider == rider) { send { choose(o.copy(rider = rider)) } }
-            }
+        Page.RIDER -> for (row in Rider.entries.chunked(5)) Line {
+            for (rider in row) Key(w.rider(rider), o.rider == rider) { send { choose(o.copy(rider = rider)) } }
         }
         Page.SETTINGS -> {
             Line {
