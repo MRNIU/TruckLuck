@@ -29,6 +29,7 @@ internal class Highway {
         enabled = false
         root.addChild(this)
     }
+    private val debris = ImpactDebris(root, landscape)
     private lateinit var fleet: Fleet
     private var fleetRoot: Entity? = null
     private var scene: Entity? = null
@@ -137,6 +138,7 @@ internal class Highway {
                 }
             }
         }
+        debris.update(round)
         val impact = impactView(round)
         if (bursting != (impact != null)) {
             bursting = impact != null
