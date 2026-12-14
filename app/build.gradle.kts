@@ -6,9 +6,9 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-val appVersionCode = (project.findProperty("truckluck.versionCode") as String?)?.toIntOrNull() ?: 1
-val appVersionName = project.findProperty("truckluck.versionName") as String? ?: "0.1.0"
-val appId = project.findProperty("truckluck.applicationId") as String? ?: "com.mrniu.truckluck"
+val appVersionCode = providers.gradleProperty("truckluck.versionCode").get().toInt()
+val appVersionName = providers.gradleProperty("truckluck.versionName").get()
+val appId = providers.gradleProperty("truckluck.applicationId").get()
 
 // 发布签名：本地放在仓库根目录的 keystore.properties（已在 .gitignore 中），CI 由 secrets 生成。
 // keystore.properties 内容示例：

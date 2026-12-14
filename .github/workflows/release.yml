@@ -36,6 +36,18 @@ jobs:
         with:
           packages: 'platforms;android-35 build-tools;36.0.0'
 
+      - name: 核对版本并执行单测和 Release Lint
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          set -euo pipefail
+          version=${VERSION_NAME:-$(sed -n 's/^truckluck.versionName=//p' gradle.properties)}
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "标签与应用版本不一致" >&2
+            exit 1
+          fi
+          ./gradlew :app:testDebugUnitTest :app:lintRelease --stacktrace
+
       - name: 还原签名密钥
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -44,6 +56,9 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          : "${KEYSTORE_BASE64:?缺少密钥}" "${KEYSTORE_PASSWORD:?缺少密钥库口令}"
+          : "${KEY_ALIAS:?缺少密钥别名}" "${KEY_PASSWORD:?缺少密钥口令}"
+          umask 077
           mkdir -p keystore
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > keystore/truckluck-release.jks
           cat > keystore.properties <<EOF
@@ -66,21 +81,23 @@ jobs:
       - name: 校验签名
         run: |
           set -euo pipefail
-          APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
+          APK=app/build/outputs/apk/release/app-release.apk
           BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          "$BUILD_TOOLS/zipalign" -c -P 16 4 "$APK"
           "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -E '^(package:|native-code:|uses-permission:)'
 
       - name: 发布到 GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/release/*.apk
+          files: app/build/outputs/apk/release/app-release.apk
           generate_release_notes: true
 
       - name: 上传产物
         uses: actions/upload-artifact@v4
         with:
           name: truckluck-release-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
